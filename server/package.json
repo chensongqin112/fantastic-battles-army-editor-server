@@ -10,9 +10,11 @@
     "test": "node --import tsx --test tests/**/*.test.ts"
   },
   "dependencies": {
-    "@fb/shared": "0.0.0"
+    "@fb/shared": "0.0.0",
+    "express": "^5.3.0"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "tsx": "^4.21.0",
     "typescript": "~7.0.2"
   }
