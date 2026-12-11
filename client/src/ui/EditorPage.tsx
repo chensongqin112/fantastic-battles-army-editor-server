@@ -1,9 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { catalog, getTrait, racialTraitOptions } from '../domain/catalog.ts';
-import { formatPoints, formatShoot } from '../domain/resolve.ts';
-import { safeParseArmyDocument } from '../domain/schema.ts';
-import type { ArmyEntry } from '../domain/types.ts';
+import { formatPoints, formatShoot, safeParseArmyDocument, type ArmyEntry } from '@fb/shared';
+import { catalog, getTrait, racialTraitOptions } from '../catalog.ts';
 import { decodeArmy, encodeArmy, SHARE_PARAM } from '../state/codec.ts';
 import { catalogLabel, useArmyStore, useResolvedArmy } from '../state/store.ts';
 

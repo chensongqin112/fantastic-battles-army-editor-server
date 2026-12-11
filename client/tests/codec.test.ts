@@ -1,10 +1,14 @@
+import { createEmptyArmy } from '@fb/shared';
 import { describe, expect, it } from 'vitest';
-import { createEmptyArmy } from '../domain/schema.ts';
-import { decodeArmy, encodeArmy } from './codec.ts';
+import catalogJson from '../../server/data/catalog.json';
+import type { Catalog } from '@fb/shared';
+import { decodeArmy, encodeArmy } from '../src/state/codec.ts';
+
+const catalog = catalogJson as Catalog;
 
 describe('share codec', () => {
     it('round-trips an army document', () => {
-        const army = createEmptyArmy();
+        const army = createEmptyArmy(catalog);
         army.name = 'Test host';
         army.racialTropeId = 'militia';
         army.strategyIds = ['scouts'];

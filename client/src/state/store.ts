@@ -1,8 +1,7 @@
+import { createEmptyArmy, newEntryId, resolveArmy } from '@fb/shared';
+import type { ArmyDocument, ArmyEntry, EntryKind } from '@fb/shared';
 import { create } from 'zustand';
-import { catalog } from '../domain/catalog.ts';
-import { createEmptyArmy, newEntryId } from '../domain/schema.ts';
-import { resolveArmy } from '../domain/resolve.ts';
-import type { ArmyDocument, ArmyEntry, EntryKind } from '../domain/types.ts';
+import { catalog } from '../catalog.ts';
 import { armyFromLocation, loadStoredArmy, saveStoredArmy } from './codec.ts';
 
 interface ArmyStore {
@@ -33,7 +32,7 @@ function initialArmy(): ArmyDocument {
         const fromUrl = query ? armyFromLocation(query) : null;
         if (fromUrl) return fromUrl;
     }
-    return loadStoredArmy() ?? createEmptyArmy();
+    return loadStoredArmy() ?? createEmptyArmy(catalog);
 }
 
 export const useArmyStore = create<ArmyStore>((set) => ({
@@ -67,12 +66,12 @@ export const useArmyStore = create<ArmyStore>((set) => ({
                 entries: state.army.entries.filter((entry) => entry.id !== id),
             }),
         })),
-    resetArmy: () => set({ army: persist(createEmptyArmy()) }),
+    resetArmy: () => set({ army: persist(createEmptyArmy(catalog)) }),
 }));
 
 export function useResolvedArmy() {
     const army = useArmyStore((s) => s.army);
-    return resolveArmy(army);
+    return resolveArmy(army, catalog);
 }
 
 export function catalogLabel(): string {

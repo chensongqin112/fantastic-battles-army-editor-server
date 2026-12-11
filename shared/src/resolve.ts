@@ -1,7 +1,8 @@
-import { catalog, getProfile, getRelic, getStrategy, getTrait } from './catalog.ts';
+import { catalogContext, type CatalogContext } from './catalog.ts';
 import type {
     ArmyDocument,
     ArmyIssue,
+    Catalog,
     CharacterRole,
     ResolvedArmy,
     ResolvedEntry,
@@ -36,13 +37,17 @@ function applyMods(stats: ResolvedStats, mods: StatMods, mode: 'set' | 'add'): v
     }
 }
 
-function hasCharacterTrait(traitIds: string[]): boolean {
-    return traitIds.some((id) => getTrait(id)?.isCharacterTrait);
+function hasCharacterTrait(ctx: CatalogContext, traitIds: string[]): boolean {
+    return traitIds.some((id) => ctx.getTrait(id)?.isCharacterTrait);
 }
 
-export function effectiveTraitIds(army: ArmyDocument, entry: ArmyDocument['entries'][number]): string[] {
+export function effectiveTraitIds(
+    army: ArmyDocument,
+    entry: ArmyDocument['entries'][number],
+    ctx: CatalogContext,
+): string[] {
     const ids = [...entry.traitIds];
-    if (army.racialTropeId && entry.kind === 'company' && !hasCharacterTrait(ids)) {
+    if (army.racialTropeId && entry.kind === 'company' && !hasCharacterTrait(ctx, ids)) {
         ids.push(army.racialTropeId);
     }
     return ids;
@@ -59,13 +64,18 @@ export function rolesFor(entry: ArmyDocument['entries'][number], traitIds: strin
     return [...roles];
 }
 
-function resolveOne(army: ArmyDocument, entry: ArmyDocument['entries'][number]): ResolvedEntry | ArmyIssue {
+function resolveOne(
+    army: ArmyDocument,
+    entry: ArmyDocument['entries'][number],
+    ctx: CatalogContext,
+): ResolvedEntry | ArmyIssue {
+    const { getProfile, getRelic, getTrait } = ctx;
     const profile = getProfile(entry.profileId);
     if (!profile) {
         return { level: 'error', message: `${entry.name || 'Unit'} uses unknown profile "${entry.profileId}".` };
     }
 
-    const traitIds = effectiveTraitIds(army, entry);
+    const traitIds = effectiveTraitIds(army, entry, ctx);
     const stats: ResolvedStats = {
         resolve: profile.resolve,
         move: profile.move,
@@ -111,8 +121,9 @@ function allotment(per500: number, pointsLimit: number): number {
     return per500 * blocks;
 }
 
-function collectIssues(army: ArmyDocument, resolved: ResolvedEntry[]): ArmyIssue[] {
+function collectIssues(army: ArmyDocument, resolved: ResolvedEntry[], ctx: CatalogContext): ArmyIssue[] {
     const issues: ArmyIssue[] = [];
+    const { catalog, getRelic, getStrategy, getTrait } = ctx;
     const { limits } = catalog;
 
     if (army.strategyIds.length > limits.maxStrategies) {
@@ -235,22 +246,23 @@ export function formatPoints(n: number): string {
     return `${n} pts`;
 }
 
-export function resolveArmy(army: ArmyDocument): ResolvedArmy {
+export function resolveArmy(army: ArmyDocument, catalog: Catalog): ResolvedArmy {
+    const ctx = catalogContext(catalog);
     const entries: ResolvedEntry[] = [];
     const issues: ArmyIssue[] = [];
 
     for (const entry of army.entries) {
-        const result = resolveOne(army, entry);
+        const result = resolveOne(army, entry, ctx);
         if ('level' in result) issues.push(result);
         else entries.push(result);
     }
 
-    const strategyPoints = army.strategyIds.reduce((sum, id) => sum + (getStrategy(id)?.points ?? 0), 0);
+    const strategyPoints = army.strategyIds.reduce((sum, id) => sum + (ctx.getStrategy(id)?.points ?? 0), 0);
     const totalPoints = entries.reduce((sum, e) => sum + e.pointsTotal, 0) + strategyPoints;
     const scoringCompanies = entries.filter((e) => e.entry.kind === 'company' && !e.expendable).reduce((sum, e) => sum + e.entry.companyCount, 0);
     const breakPoint = scoringCompanies === 0 ? 0 : Math.floor(scoringCompanies / 2) + 1;
 
-    issues.push(...collectIssues(army, entries));
+    issues.push(...collectIssues(army, entries, ctx));
     if (totalPoints > army.pointsLimit) {
         issues.push({
             level: 'error',

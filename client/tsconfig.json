@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "./.tsc",
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.client.tsbuildinfo"
+  },
+  "references": [{ "path": "../shared" }]
+}

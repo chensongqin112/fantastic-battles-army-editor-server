@@ -1,6 +1,5 @@
+import { safeParseArmyDocument, type ArmyDocument } from '@fb/shared';
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
-import { safeParseArmyDocument } from '../domain/schema.ts';
-import type { ArmyDocument } from '../domain/types.ts';
 
 export const STORAGE_KEY = 'fb-army-editor-v1';
 export const SHARE_PARAM = 'a';

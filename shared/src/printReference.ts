@@ -1,5 +1,5 @@
-import { getRelic, getTrait } from './catalog.ts';
-import type { ResolvedEntry } from './types.ts';
+import { catalogContext } from './catalog.ts';
+import type { Catalog, ResolvedEntry } from './types.ts';
 
 export interface PrintReferenceRow {
     id: string;
@@ -8,7 +8,8 @@ export interface PrintReferenceRow {
     description: string;
 }
 
-export function printReferenceRows(entries: ResolvedEntry[]): PrintReferenceRow[] {
+export function printReferenceRows(entries: ResolvedEntry[], catalog: Catalog): PrintReferenceRow[] {
+    const { getRelic, getTrait } = catalogContext(catalog);
     const traits = new Map<string, PrintReferenceRow>();
     const relics = new Map<string, PrintReferenceRow>();
 

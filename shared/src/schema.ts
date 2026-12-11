@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import type { ArmyDocument } from './types.ts';
-import { catalog } from './catalog.ts';
+import type { ArmyDocument, Catalog } from './types.ts';
 
 export const armyEntrySchema = z.object({
     id: z.string().min(1),
@@ -33,10 +32,10 @@ export function safeParseArmyDocument(data: unknown): ArmyDocument | null {
 }
 
 export function newEntryId(): string {
-    return crypto.randomUUID();
+    return globalThis.crypto.randomUUID();
 }
 
-export function createEmptyArmy(): ArmyDocument {
+export function createEmptyArmy(catalog: Catalog): ArmyDocument {
     return {
         schemaVersion: 1,
         catalogVersion: catalog.version,

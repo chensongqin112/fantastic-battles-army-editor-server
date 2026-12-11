@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom';
-import { catalog, getRelic, getStrategy, getTrait } from '../domain/catalog.ts';
-import { printReferenceRows } from '../domain/printReference.ts';
-import { formatPoints, formatShoot } from '../domain/resolve.ts';
+import { formatPoints, formatShoot, printReferenceRows } from '@fb/shared';
+import { catalog, getRelic, getStrategy, getTrait } from '../catalog.ts';
 import { catalogLabel, useArmyStore, useResolvedArmy } from '../state/store.ts';
 
 export function PrintPage() {
     const army = useArmyStore((s) => s.army);
     const resolved = useResolvedArmy();
-    const reference = printReferenceRows(resolved.entries);
+    const reference = printReferenceRows(resolved.entries, catalog);
 
     return (
         <div className="mx-auto max-w-4xl px-4 py-6">

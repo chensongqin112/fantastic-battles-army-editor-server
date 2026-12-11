@@ -7,9 +7,13 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
+node_modules/
+coverage/
+server/dist/
+**/.tsc/
 dist
 dist-ssr
+client/dist
 *.local
 
 # Editor directories and files

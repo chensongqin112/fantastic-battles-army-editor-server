@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { catalog } from './catalog.ts';
-import { printReferenceRows } from './printReference.ts';
-import { resolveArmy } from './resolve.ts';
-import { createEmptyArmy, newEntryId } from './schema.ts';
-import type { ArmyEntry } from './types.ts';
+import catalogJson from '../../server/data/catalog.json';
+import { createEmptyArmy, newEntryId, printReferenceRows, resolveArmy } from '../src/index.ts';
+import type { ArmyEntry, Catalog } from '../src/types.ts';
+
+const catalog = catalogJson as Catalog;
 
 function company(partial: Partial<ArmyEntry> & Pick<ArmyEntry, 'profileId'>): ArmyEntry {
     return {
@@ -31,12 +31,12 @@ describe('catalog descriptions', () => {
 
 describe('printReferenceRows', () => {
     it('is empty when no company has a trait or relic', () => {
-        const resolved = resolveArmy(createEmptyArmy());
-        expect(printReferenceRows(resolved.entries)).toEqual([]);
+        const resolved = resolveArmy(createEmptyArmy(catalog), catalog);
+        expect(printReferenceRows(resolved.entries, catalog)).toEqual([]);
     });
 
     it('lists each used trait and relic once, including the racial trope', () => {
-        const army = createEmptyArmy();
+        const army = createEmptyArmy(catalog);
         army.racialTropeId = 'unreliable';
         army.entries[0] = {
             ...army.entries[0],
@@ -56,7 +56,7 @@ describe('printReferenceRows', () => {
             }),
         );
 
-        const rows = printReferenceRows(resolveArmy(army).entries);
+        const rows = printReferenceRows(resolveArmy(army, catalog).entries, catalog);
         expect(rows.map((row) => `${row.kind}:${row.name}`)).toEqual([
             'Magic item:Blade of Unsurpassable Power',
             'Trait:Furious charge',
