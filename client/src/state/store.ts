@@ -1,8 +1,8 @@
 import { createEmptyArmy, newEntryId, resolveArmy } from '@fb/shared';
-import type { ArmyDocument, ArmyEntry, EntryKind } from '@fb/shared';
+import type { ArmyDocument, ArmyEntry, EntryKind, ResolvedArmy } from '@fb/shared';
 import { create } from 'zustand';
-import { catalog } from '../catalog.ts';
 import { armyFromLocation, loadStoredArmy, saveStoredArmy } from './codec.ts';
+import { useCatalogStore } from './catalogStore.ts';
 
 interface ArmyStore {
     army: ArmyDocument;
@@ -26,13 +26,39 @@ function defaultProfile(kind: EntryKind): Pick<ArmyEntry, 'profileId' | 'name' |
     return { profileId: 'formed-company', name: 'Formed company', companyCount: 1 };
 }
 
+export function placeholderArmy(): ArmyDocument {
+    return {
+        schemaVersion: 1,
+        name: 'New army',
+        catalogVersion: '',
+        pointsLimit: 500,
+        racialTropeId: null,
+        strategyIds: [],
+        entries: [],
+    };
+}
+
+export function needsDefaultArmy(army: ArmyDocument): boolean {
+    return army.entries.length === 0 && army.catalogVersion === '';
+}
+
 function initialArmy(): ArmyDocument {
     if (typeof window !== 'undefined') {
         const query = window.location.hash.split('?')[1];
         const fromUrl = query ? armyFromLocation(query) : null;
         if (fromUrl) return fromUrl;
     }
-    return loadStoredArmy() ?? createEmptyArmy(catalog);
+    const stored = loadStoredArmy();
+    if (stored) return stored;
+    return placeholderArmy();
+}
+
+export function hydrateArmyWithCatalog(catalog: Parameters<typeof createEmptyArmy>[0]): void {
+    const army = useArmyStore.getState().army;
+    if (!needsDefaultArmy(army)) {
+        return;
+    }
+    useArmyStore.setState({ army: createEmptyArmy(catalog) });
 }
 
 export const useArmyStore = create<ArmyStore>((set) => ({
@@ -66,14 +92,34 @@ export const useArmyStore = create<ArmyStore>((set) => ({
                 entries: state.army.entries.filter((entry) => entry.id !== id),
             }),
         })),
-    resetArmy: () => set({ army: persist(createEmptyArmy(catalog)) }),
+    resetArmy: () =>
+        set(() => {
+            const catalog = useCatalogStore.getState().catalog;
+            const army = catalog ? createEmptyArmy(catalog) : placeholderArmy();
+            return { army: persist(army) };
+        }),
 }));
 
-export function useResolvedArmy() {
+const emptyResolved = (army: ArmyDocument): ResolvedArmy => ({
+    army,
+    entries: [],
+    strategyPoints: 0,
+    totalPoints: 0,
+    companyCount: 0,
+    breakPoint: 0,
+    issues: [],
+});
+
+export function useResolvedArmy(): ResolvedArmy {
     const army = useArmyStore((s) => s.army);
+    const catalog = useCatalogStore((s) => s.catalog);
+    if (!catalog) {
+        return emptyResolved(army);
+    }
     return resolveArmy(army, catalog);
 }
 
 export function catalogLabel(): string {
-    return `Fantastic Battles ${catalog.version}`;
+    const catalog = useCatalogStore.getState().catalog;
+    return catalog ? `Fantastic Battles ${catalog.version}` : 'Fantastic Battles';
 }

@@ -1,11 +1,25 @@
 import { Link } from 'react-router-dom';
 import { formatPoints, formatShoot, printReferenceRows } from '@fb/shared';
-import { catalog, getRelic, getStrategy, getTrait } from '../catalog.ts';
+import { useCatalogStore } from '../state/catalogStore.ts';
 import { catalogLabel, useArmyStore, useResolvedArmy } from '../state/store.ts';
 
 export function PrintPage() {
     const army = useArmyStore((s) => s.army);
     const resolved = useResolvedArmy();
+    const catalog = useCatalogStore((s) => s.catalog);
+    const ctx = useCatalogStore((s) => s.ctx);
+
+    if (!catalog || !ctx) {
+        return (
+            <div className="mx-auto max-w-4xl px-4 py-6">
+                <Link className="rounded border border-line px-3 py-1.5 text-sm" to="/">
+                    Back to editor
+                </Link>
+                <p className="mt-4 text-sm text-muted">Catalog is not ready yet.</p>
+            </div>
+        );
+    }
+
     const reference = printReferenceRows(resolved.entries, catalog);
 
     return (
@@ -25,14 +39,14 @@ export function PrintPage() {
                 <p className="text-sm text-muted">
                     {resolved.totalPoints} / {army.pointsLimit} points · {resolved.companyCount} companies · break point {resolved.breakPoint}
                 </p>
-                <p className="text-sm">Racial trope: {army.racialTropeId ? (getTrait(army.racialTropeId)?.name ?? army.racialTropeId) : 'None'}</p>
+                <p className="text-sm">Racial trope: {army.racialTropeId ? (ctx.getTrait(army.racialTropeId)?.name ?? army.racialTropeId) : 'None'}</p>
                 <p className="text-sm">
                     Strategies:{' '}
                     {army.strategyIds.length === 0
                         ? 'None'
                         : army.strategyIds
                               .map((id) => {
-                                  const s = getStrategy(id);
+                                  const s = ctx.getStrategy(id);
                                   return s ? `${s.name} (${s.points})` : id;
                               })
                               .join(', ')}
@@ -62,10 +76,10 @@ export function PrintPage() {
                                 <div className="text-xs text-muted">{item.profile.name}</div>
                                 <div className="text-xs">
                                     {item.traitIds
-                                        .map((id) => getTrait(id)?.name)
+                                        .map((id) => ctx.getTrait(id)?.name)
                                         .filter(Boolean)
                                         .join(', ') || 'No traits'}
-                                    {item.entry.relicId ? ` · ${getRelic(item.entry.relicId)?.name}` : ''}
+                                    {item.entry.relicId ? ` · ${ctx.getRelic(item.entry.relicId)?.name}` : ''}
                                 </div>
                                 {item.entry.spells.some(Boolean) ? <div className="text-xs">Spells: {item.entry.spells.filter(Boolean).join(', ')}</div> : null}
                             </td>
