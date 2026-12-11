@@ -177,3 +177,83 @@ describe('GET /api/armies/:id', () => {
     assert.deepEqual(response.json, { error: 'not found' });
   });
 });
+
+describe('PUT /api/armies/:id', () => {
+  it('returns 200 and the document for a legal body; subsequent GET returns the replacement', async () => {
+    const file = tempArmiesFile();
+    const catalog = readCatalog();
+    const original = createEmptyArmy(catalog);
+    const app = appWithArmiesFile(file);
+    const created = await request(app, 'POST', '/api/armies', original);
+    const id = (created.json as { id: string }).id;
+
+    const replacement = { ...createEmptyArmy(catalog), name: 'Updated Legion' };
+    const putResponse = await request(app, 'PUT', `/api/armies/${id}`, replacement);
+
+    assert.equal(putResponse.status, 200);
+    assert.deepEqual(putResponse.json, replacement);
+
+    const getResponse = await request(app, 'GET', `/api/armies/${id}`);
+    assert.equal(getResponse.status, 200);
+    assert.deepEqual(getResponse.json, replacement);
+  });
+
+  it('returns 404 with not found for an unknown id and leaves the armies file unchanged', async () => {
+    const file = tempArmiesFile();
+    const before = readFileSync(file, 'utf8');
+    const catalog = readCatalog();
+    const app = appWithArmiesFile(file);
+    const body = createEmptyArmy(catalog);
+    const response = await request(
+      app,
+      'PUT',
+      '/api/armies/00000000-0000-4000-8000-000000000000',
+      body,
+    );
+    const after = readFileSync(file, 'utf8');
+
+    assert.equal(response.status, 404);
+    assert.deepEqual(response.json, { error: 'not found' });
+    assert.equal(after, before);
+  });
+
+  it('returns 422 with issues for an illegal army and leaves the stored document unchanged', async () => {
+    const file = tempArmiesFile();
+    const catalog = readCatalog();
+    const original = createEmptyArmy(catalog);
+    const app = appWithArmiesFile(file);
+    const created = await request(app, 'POST', '/api/armies', original);
+    const id = (created.json as { id: string }).id;
+    const beforeGet = await request(app, 'GET', `/api/armies/${id}`);
+
+    const invalid = { ...createEmptyArmy(catalog), pointsLimit: 0 };
+    const putResponse = await request(app, 'PUT', `/api/armies/${id}`, invalid);
+    const afterGet = await request(app, 'GET', `/api/armies/${id}`);
+
+    assert.equal(putResponse.status, 422);
+    assert.deepEqual((putResponse.json as { error: string }).error, 'invalid army');
+    const issues = (putResponse.json as { issues: string[] }).issues;
+    assert.ok(Array.isArray(issues));
+    assert.ok(issues.length > 0);
+    assert.deepEqual(afterGet.json, beforeGet.json);
+  });
+
+  it('returns 400 for an invalid schema body and leaves the stored document unchanged', async () => {
+    const file = tempArmiesFile();
+    const catalog = readCatalog();
+    const original = createEmptyArmy(catalog);
+    const app = appWithArmiesFile(file);
+    const created = await request(app, 'POST', '/api/armies', original);
+    const id = (created.json as { id: string }).id;
+    const beforeGet = await request(app, 'GET', `/api/armies/${id}`);
+
+    const putResponse = await request(app, 'PUT', `/api/armies/${id}`, {
+      name: 'not an army document',
+    });
+    const afterGet = await request(app, 'GET', `/api/armies/${id}`);
+
+    assert.equal(putResponse.status, 400);
+    assert.deepEqual(putResponse.json, { error: 'invalid army' });
+    assert.deepEqual(afterGet.json, beforeGet.json);
+  });
+});
