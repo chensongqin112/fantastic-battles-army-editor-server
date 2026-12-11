@@ -7,9 +7,10 @@
     "./data/catalog.json": "./data/catalog.json"
   },
   "scripts": {
-    "test": "node -e \"import { readFileSync } from 'node:fs'; const doc = JSON.parse(readFileSync('data/catalog.json', 'utf8')); if (typeof doc.version !== 'string') process.exit(1);\""
+    "test": "node --import tsx --test tests/**/*.test.ts"
   },
   "devDependencies": {
+    "tsx": "^4.21.0",
     "typescript": "~7.0.2"
   }
 }
