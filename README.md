@@ -1,27 +1,93 @@
 # Fantastic Battles army editor
 
-Unofficial roster builder for Fantastic Battles 1.2. It is a static React app: armies are stored in the browser and can be shared as compressed URLs. It does not include the rulebook, PDFs, or the official spreadsheet.
+Unofficial roster builder for Fantastic Battles 1.2. It is a static React app that loads the rules catalog from the API. Armies are kept in the browser (localStorage and share URLs); the server can also persist validated army documents. It does not include the rulebook, PDFs, or the official spreadsheet.
 
-## Run locally
+## Workspace
+
+This repository is an npm workspace with packages `client/`, `server/`, and `shared/`. Install dependencies once from the repository root:
 
 ```bash
 npm install
+```
+
+Common root commands:
+
+```bash
 npm test
+npm run lint
+npx tsc -b --pretty false
+```
+
+`npm test` runs the shared Vitest suite, the client Vitest suite, and the server `node:test` suite.
+
+## Local development
+
+### Client dev server
+
+From the repository root, start the Vite dev server for the editor:
+
+```bash
 npm run dev
 ```
+
+During development, the Vite `/api` proxy forwards requests to `http://localhost:3001`, so the editor can call the API on the same origin as the UI.
+
+Client API base URL:
+
+- With `VITE_API_URL` unset, requests use relative paths such as `/api/catalog`.
+- With `VITE_API_URL` set (for example `https://api.example`), requests are prefixed with that origin.
+
+Run the API in a second terminal (see below) while using the dev server if you need `/api` routes.
+
+### API server
+
+The server is bundled with **esbuild** into `server/dist/server.js` (Express stays external). Build it from the repository root:
+
+```bash
+npm run build --workspace @fb/server
+```
+
+Start the bundled server from the repository root:
+
+```bash
+node server/dist/server.js
+```
+
+Environment variables:
+
+| Variable | Role |
+| --- | --- |
+| `PORT` | Listen port. Unset defaults to **3001**. `PORT=0` binds an ephemeral port. |
+| `ARMIES_FILE` | Path to the saved armies JSON file. Default: `server/data/armies.json`. |
+| `CATALOG_FILE` | Path to the catalog JSON file. Default: `server/data/catalog.json`. |
+| `CORS_ORIGIN` | Unset: API responses omit `Access-Control-Allow-Origin`. Set: that value is sent on API responses. |
+
+## Catalog and armies
+
+**`server/data/catalog.json` is the only catalog file in the repository.** The server reads it (or `CATALOG_FILE`) for `GET /api/catalog` and for validating saved armies. The editor loads the catalog with **`GET /api/catalog`** before showing profile, trait, relic, and strategy choices.
+
+The editor **keeps the working army in the browser** (localStorage and the compressed `a` share query parameter). Editor flows do not require the armies API.
+
+To persist a validated army on the server, use:
+
+- **`POST /api/armies`** — create; returns `{ "id": "<uuid>" }`.
+- **`GET /api/armies/:id`** — read the stored `ArmyDocument`.
+- **`PUT /api/armies/:id`** — replace with another validated document.
+
+Illegal documents are rejected before the armies file changes.
 
 ## GitHub Pages
 
 1. Push this repo to GitHub.
 2. In the repository, enable **Pages** with the source **GitHub Actions**.
-3. Push to `main`. The workflow builds with `BASE_PATH=/<repo-name>/` and deploys.
+3. Push to `main`. The **Deploy GitHub Pages** workflow builds from the **repository root** (`npm ci`, `npm test`, `npm run build` with `BASE_PATH=/<repo-name>/`) and uploads **`client/dist`**. It does not start Express.
 
 If the site is a user/org page (`username.github.io`) instead of a project page, set `BASE_PATH=/` in the workflow.
 
 ## Stack
 
-Vite, React, TypeScript, Tailwind, Zustand, Zod, and a pure `src/domain` rules engine so a backend can be added later without rewriting army math.
+Vite, React, TypeScript, Tailwind, Zustand, Zod, Express 5, and a pure `shared` rules engine (`createEmptyArmy`, `resolveArmy`) that take a catalog document.
 
 ## Documentation
 
-- [Army editor stack](docs/army-editor-stack.md) -- original architecture plan, hosting model, catalog rules, and v1 checklist
+- [Army editor stack](docs/army-editor-stack.md) — original architecture plan, hosting model, catalog rules, and v1 checklist
