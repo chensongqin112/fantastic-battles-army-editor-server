@@ -149,3 +149,31 @@ describe('POST /api/armies', () => {
     assert.equal(after, before);
   });
 });
+
+describe('GET /api/armies/:id', () => {
+  it('returns 200 and the stored ArmyDocument for a known id', async () => {
+    const file = tempArmiesFile();
+    const catalog = readCatalog();
+    const body = createEmptyArmy(catalog);
+    const app = appWithArmiesFile(file);
+    const created = await request(app, 'POST', '/api/armies', body);
+    const id = (created.json as { id: string }).id;
+
+    const response = await request(app, 'GET', `/api/armies/${id}`);
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.json, body);
+  });
+
+  it('returns 404 with not found for an unknown id', async () => {
+    const app = appWithArmiesFile(tempArmiesFile());
+    const response = await request(
+      app,
+      'GET',
+      '/api/armies/00000000-0000-4000-8000-000000000000',
+    );
+
+    assert.equal(response.status, 404);
+    assert.deepEqual(response.json, { error: 'not found' });
+  });
+});

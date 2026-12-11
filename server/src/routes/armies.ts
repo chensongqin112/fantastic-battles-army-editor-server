@@ -31,4 +31,13 @@ export function registerArmiesRoutes(router: Router, deps: Dependencies): void {
     const record = deps.store.insert(army);
     res.status(201).json({ id: record.id });
   });
+
+  router.get('/api/armies/:id', (req, res) => {
+    const record = deps.store.get(req.params.id);
+    if (record === undefined) {
+      res.status(404).json({ error: 'not found' });
+      return;
+    }
+    res.status(200).json(record.army);
+  });
 }
