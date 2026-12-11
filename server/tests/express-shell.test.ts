@@ -10,6 +10,7 @@ import express from 'express';
 import { createApp } from '../src/create-app.js';
 import { createDependencies } from '../src/dependencies.js';
 import { HttpError } from '../src/http-error.js';
+import { createRoutedApp } from '../src/routes/index.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRoot = path.join(repoRoot, 'server');
@@ -62,18 +63,24 @@ describe('express shell', () => {
     assert.match(source, /Composition root\. Routes receive this object\./);
   });
 
-  it('createDependencies() builds the JSON army store; { store } overrides', () => {
+  it('createDependencies() builds the JSON army store and catalog; overrides apply', () => {
     const defaultDeps = createDependencies();
     assert.equal(typeof defaultDeps.store.get, 'function');
     assert.equal(typeof defaultDeps.store.insert, 'function');
+    assert.equal(defaultDeps.catalog.version, '1.2');
 
     const override = {
       get: () => undefined,
       insert: () => ({ id: 'x', army: {} as never }),
       replace: () => ({ id: 'x', army: {} as never }),
     };
-    const custom = createDependencies({ store: override });
-    assert.equal(custom.store, override);
+    const customStore = createDependencies({ store: override });
+    assert.equal(customStore.store, override);
+
+    const customCatalog = createDependencies({
+      catalog: { ...defaultDeps.catalog, version: 'override' },
+    });
+    assert.equal(customCatalog.catalog.version, 'override');
   });
 
   it('maps HttpError, invalid JSON, and other throws in error middleware', async () => {
@@ -140,12 +147,17 @@ describe('express shell', () => {
     }
   });
 
-  it('does not register /api/catalog or /api/armies routes', async () => {
-    const app = createApp(createDependencies());
-    const catalog = await request(app, 'GET', '/api/catalog');
-    const armies = await request(app, 'GET', '/api/armies');
-    assert.equal(catalog.status, 404);
-    assert.equal(armies.status, 404);
+  it('does not register /api/armies; registers GET /api/catalog when routes are wired', async () => {
+    const deps = createDependencies();
+    const bare = createApp(deps);
+    const armiesOnBare = await request(bare, 'GET', '/api/armies');
+    assert.equal(armiesOnBare.status, 404);
+
+    const routed = createRoutedApp(deps);
+    const catalog = await request(routed, 'GET', '/api/catalog');
+    const armiesOnRouted = await request(routed, 'GET', '/api/armies');
+    assert.equal(catalog.status, 200);
+    assert.equal(armiesOnRouted.status, 404);
   });
 });
 
