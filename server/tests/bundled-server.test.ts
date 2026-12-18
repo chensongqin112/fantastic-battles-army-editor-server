@@ -107,6 +107,19 @@ describe('bundled server', () => {
     }
   });
 
+  it('a taken port exits non-zero and does not log listening', async () => {
+    await buildBundle();
+    const holder = await startBundledServer({ PORT: '0' });
+    try {
+      const failed = await runNode(bundlePath, [], { PORT: String(holder.port) });
+      assert.notEqual(failed.status, 0);
+      assert.doesNotMatch(failed.stdout, /listening /);
+      assert.match(failed.stderr, /EADDRINUSE/);
+    } finally {
+      await holder.stop();
+    }
+  });
+
   it('node server/dist/server.js listens with PORT unset on 3001 and PORT=0 on an ephemeral port', async () => {
     await buildBundle();
 

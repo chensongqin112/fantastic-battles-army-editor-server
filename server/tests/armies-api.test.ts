@@ -12,7 +12,7 @@ import express from 'express';
 import { createArmyStore } from '../src/army-store.js';
 import { createDependencies } from '../src/dependencies.js';
 import { readCatalog } from '../src/catalog-reader.js';
-import { createRoutedApp } from '../src/routes/index.js';
+import { createServerApp } from '../src/server.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRoot = path.join(repoRoot, 'server');
@@ -59,7 +59,7 @@ function tempArmiesFile(): string {
 function appWithArmiesFile(file: string): express.Express {
   const catalog = readCatalog();
   const store = createArmyStore(file);
-  return createRoutedApp(createDependencies({ store, catalog }));
+  return createServerApp(createDependencies({ store, catalog }));
 }
 
 describe('POST /api/armies', () => {

@@ -10,7 +10,7 @@ import express from 'express';
 import { createApp } from '../src/create-app.js';
 import { createDependencies } from '../src/dependencies.js';
 import { HttpError } from '../src/http-error.js';
-import { createRoutedApp } from '../src/routes/index.js';
+import { createServerApp } from '../src/server.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRoot = path.join(repoRoot, 'server');
@@ -153,7 +153,7 @@ describe('express shell', () => {
     const armiesOnBare = await request(bare, 'GET', '/api/armies');
     assert.equal(armiesOnBare.status, 404);
 
-    const routed = createRoutedApp(deps);
+    const routed = createServerApp(deps);
     const catalog = await request(routed, 'GET', '/api/catalog');
     const armiesOnRouted = await request(routed, 'GET', '/api/armies');
     assert.equal(catalog.status, 200);

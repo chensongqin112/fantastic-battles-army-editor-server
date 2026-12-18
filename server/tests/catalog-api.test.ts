@@ -10,7 +10,7 @@ import express from 'express';
 
 import { catalogFilePath, readCatalog } from '../src/catalog-reader.js';
 import { createDependencies } from '../src/dependencies.js';
-import { createRoutedApp } from '../src/routes/index.js';
+import { createServerApp } from '../src/server.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRoot = path.join(repoRoot, 'server');
@@ -98,7 +98,7 @@ describe('catalog API', () => {
 
   it('GET /api/catalog returns 200 application/json with version 1.2 and does not mutate armies.json', async () => {
     const before = readFileSync(armiesPath, 'utf8');
-    const app = createRoutedApp(createDependencies());
+    const app = createServerApp(createDependencies());
     const response = await request(app, 'GET', '/api/catalog');
     const after = readFileSync(armiesPath, 'utf8');
 

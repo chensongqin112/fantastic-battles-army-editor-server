@@ -5,11 +5,13 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const clientDir = path.resolve(rootDir, 'client');
 
 export default defineConfig({
+    root: clientDir,
     plugins: [react(), tailwindcss()],
     base: process.env.BASE_PATH || '/',
-    publicDir: path.resolve(rootDir, 'client/public'),
+    publicDir: path.resolve(clientDir, 'public'),
     build: {
         outDir: path.resolve(rootDir, 'client/dist'),
         emptyOutDir: true,
@@ -22,6 +24,11 @@ export default defineConfig({
     server: {
         fs: {
             allow: [rootDir],
+        },
+        proxy: {
+            '/api': {
+                target: 'http://localhost:3001',
+            },
         },
     },
 });

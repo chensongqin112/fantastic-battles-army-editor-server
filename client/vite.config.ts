@@ -8,7 +8,7 @@ const clientDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(clientDir, '..');
 
 export default defineConfig({
-  root: repoRoot,
+  root: clientDir,
   plugins: [react(), tailwindcss()],
   base: process.env.BASE_PATH || '/',
   publicDir: path.resolve(clientDir, 'public'),
