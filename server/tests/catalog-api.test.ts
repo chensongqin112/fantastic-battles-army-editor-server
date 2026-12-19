@@ -18,7 +18,7 @@ const armiesPath = path.join(serverRoot, 'data/armies.json');
 
 function findCatalogJsonFiles(dir: string, relativeTo: string, matches: string[]): void {
   for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name === '.git') continue;
+    if (name === 'node_modules' || name === '.git' || name === '.agent-runs') continue;
     const absolute = path.join(dir, name);
     const st = statSync(absolute);
     if (st.isDirectory()) {
