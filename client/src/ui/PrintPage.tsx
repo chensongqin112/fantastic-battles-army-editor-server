@@ -9,7 +9,7 @@ export function PrintPage() {
     const catalog = useCatalogStore((s) => s.catalog);
     const ctx = useCatalogStore((s) => s.ctx);
 
-    if (!catalog || !ctx) {
+    if (!catalog || !ctx || !army || !resolved) {
         return (
             <div className="mx-auto max-w-4xl px-4 py-6">
                 <Link className="rounded border border-line px-3 py-1.5 text-sm" to="/">

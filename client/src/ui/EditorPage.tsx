@@ -33,6 +33,7 @@ export function EditorPage() {
     }, [ensureLoaded]);
 
     async function copyShareLink() {
+        if (!army) return;
         const url = `${window.location.origin}${window.location.pathname}#/?${SHARE_PARAM}=${encodeArmy(army)}`;
         await navigator.clipboard.writeText(url);
         setCopied(true);
@@ -40,6 +41,7 @@ export function EditorPage() {
     }
 
     function downloadJson() {
+        if (!army) return;
         const blob = new Blob([JSON.stringify(army, null, 4)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -66,6 +68,24 @@ export function EditorPage() {
         };
         reader.onerror = () => setImportError('Could not read that file.');
         reader.readAsText(file);
+    }
+
+    if (!army || !resolved) {
+        return (
+            <div className="mx-auto max-w-6xl px-4 py-6">
+                <header className="mb-6 border-b border-line pb-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-brass">{catalogLabel()}</p>
+                    <h1 className="mt-1 text-3xl text-ink">Army editor</h1>
+                </header>
+                {shareError ? <p className="mb-4 text-sm text-alert">{shareError}</p> : null}
+                {catalogStatus === 'loading' || catalogStatus === 'idle' ? (
+                    <p className="mb-4 text-sm text-muted">Loading catalog…</p>
+                ) : null}
+                {catalogStatus === 'error' ? (
+                    <p className="mb-4 text-sm text-alert">Could not load the army catalog.</p>
+                ) : null}
+            </div>
+        );
     }
 
     const over = resolved.totalPoints > army.pointsLimit;
@@ -116,12 +136,6 @@ export function EditorPage() {
 
             {shareError ? <p className="mb-4 text-sm text-alert">{shareError}</p> : null}
             {importError ? <p className="mb-4 text-sm text-alert">{importError}</p> : null}
-            {catalogStatus === 'loading' || catalogStatus === 'idle' ? (
-                <p className="mb-4 text-sm text-muted">Loading catalog…</p>
-            ) : null}
-            {catalogStatus === 'error' ? (
-                <p className="mb-4 text-sm text-alert">Could not load the army catalog.</p>
-            ) : null}
 
             <section className="mb-6 grid gap-4 md:grid-cols-4">
                 <label className="block text-sm">
@@ -221,7 +235,7 @@ function UnitEditor({
     const resolved = useResolvedArmy();
     const catalog = useCatalogStore((s) => s.catalog);
     const ctx = useCatalogStore((s) => s.ctx);
-    const item = resolved.entries.find((e) => e.entry.id === entry.id);
+    const item = resolved?.entries.find((e) => e.entry.id === entry.id);
     const profiles = choicesReady && catalog ? (entry.kind === 'character' ? catalog.characters : catalog.companies) : [];
     const profile = profiles.find((p) => p.id === entry.profileId) ?? profiles[0];
     const showSpells = entry.profileId === 'magic-user' || entry.profileId === 'mage-lord' || entry.traitIds.includes('character-magic-user') || entry.traitIds.includes('character-mage-lord');

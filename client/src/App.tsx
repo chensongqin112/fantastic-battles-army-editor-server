@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useCatalogStore } from './state/catalogStore.ts';
-import { hydrateArmyWithCatalog } from './state/store.ts';
+import { useArmyStore } from './state/store.ts';
 import { EditorPage } from './ui/EditorPage.tsx';
 import { PrintPage } from './ui/PrintPage.tsx';
 
@@ -11,7 +11,7 @@ export default function App() {
             await useCatalogStore.getState().ensureLoaded();
             const catalog = useCatalogStore.getState().catalog;
             if (catalog) {
-                hydrateArmyWithCatalog(catalog);
+                useArmyStore.getState().loadInitialArmy(catalog);
             }
         })();
     }, []);
