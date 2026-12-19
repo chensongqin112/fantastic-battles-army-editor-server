@@ -46,7 +46,7 @@ describe('client catalog source wiring', () => {
     });
 
     it('passes fetched catalog into shared catalogContext', () => {
-        const catalogStore = clientSources['../src/state/catalogStore.ts'] ?? '';
+        const catalogStore = clientSources['../src/state/catalog-store.ts'] ?? '';
         expect(catalogStore).toMatch(/loadCatalog/);
         expect(catalogStore).toMatch(/catalogContext\(/);
     });

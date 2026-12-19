@@ -8,8 +8,8 @@ const clientSources = import.meta.glob('../src/**/*.{ts,tsx}', {
 
 describe('Editor catalog gating', () => {
     it('requests the catalog before showing profile, trait, relic, and strategy choices', () => {
-        const editor = clientSources['../src/ui/EditorPage.tsx'] ?? '';
-        const app = clientSources['../src/App.tsx'] ?? '';
+        const editor = clientSources['../src/ui/editor-page.tsx'] ?? '';
+        const app = clientSources['../src/app.tsx'] ?? '';
 
         expect(app).toMatch(/ensureLoaded/);
         expect(editor).toMatch(/ensureLoaded/);

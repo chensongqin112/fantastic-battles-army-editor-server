@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { formatPoints, formatShoot, safeParseArmyDocument, type ArmyEntry } from '@fb/shared';
-import { useCatalogStore } from '../state/catalogStore.ts';
+import { useCatalogStore } from '../state/catalog-store.ts';
 import { decodeArmy, encodeArmy, SHARE_PARAM } from '../state/codec.ts';
 import { catalogLabel, useArmyStore, useResolvedArmy } from '../state/store.ts';
 

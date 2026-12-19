@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatPoints, formatShoot, printReferenceRows } from '@fb/shared';
-import { useCatalogStore } from '../state/catalogStore.ts';
+import { useCatalogStore } from '../state/catalog-store.ts';
 import { catalogLabel, useArmyStore, useResolvedArmy } from '../state/store.ts';
 
 export function PrintPage() {

@@ -1,7 +1,7 @@
 export { catalogContext, type CatalogContext } from './catalog.ts';
 export { createEmptyArmy, newEntryId, parseArmyDocument, safeParseArmyDocument } from './schema.ts';
 export { effectiveTraitIds, formatPoints, formatShoot, resolveArmy, rolesFor } from './resolve.ts';
-export { printReferenceRows, type PrintReferenceRow } from './printReference.ts';
+export { printReferenceRows, type PrintReferenceRow } from './print-reference.ts';
 export type {
     ArmyDocument,
     ArmyEntry,

@@ -2,7 +2,7 @@ import { createEmptyArmy, newEntryId, resolveArmy } from '@fb/shared';
 import type { ArmyDocument, ArmyEntry, Catalog, EntryKind, ResolvedArmy } from '@fb/shared';
 import { create } from 'zustand';
 import { armyFromLocation, loadStoredArmy, saveStoredArmy } from './codec.ts';
-import { useCatalogStore } from './catalogStore.ts';
+import { useCatalogStore } from './catalog-store.ts';
 
 interface ArmyStore {
     army: ArmyDocument | null;

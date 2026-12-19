@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { useCatalogStore } from './state/catalogStore.ts';
+import { useCatalogStore } from './state/catalog-store.ts';
 import { useArmyStore } from './state/store.ts';
-import { EditorPage } from './ui/EditorPage.tsx';
-import { PrintPage } from './ui/PrintPage.tsx';
+import { EditorPage } from './ui/editor-page.tsx';
+import { PrintPage } from './ui/print-page.tsx';
 
 export default function App() {
     useEffect(() => {
