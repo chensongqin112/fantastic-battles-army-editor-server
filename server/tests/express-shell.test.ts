@@ -179,7 +179,7 @@ describe('repository workspace wiring', () => {
     );
   });
 
-  it('references shared, client, server, and tsconfig.node once in root tsconfig', () => {
+  it('references shared, client, and server once in root tsconfig', () => {
     const tsconfig = JSON.parse(readFileSync(path.join(repoRoot, 'tsconfig.json'), 'utf8')) as {
       references: { path: string }[];
     };
@@ -187,7 +187,6 @@ describe('repository workspace wiring', () => {
       { path: './shared' },
       { path: './client' },
       { path: './server' },
-      { path: './tsconfig.node.json' },
     ]);
   });
 });

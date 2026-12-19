@@ -9,22 +9,17 @@
     "server"
   ],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "npm run dev --workspace @fb/client",
+    "dev:all": "concurrently -k \"npm run dev\" \"tsx server/src/server.ts\"",
+    "build": "tsc -b && npm run build --workspace @fb/client && npm run build --workspace @fb/server",
     "test": "npm run test --workspace @fb/shared && npm run test --workspace @fb/client && npm run test --workspace @fb/server",
-    "lint": "oxlint client shared server vite.config.ts vitest.config.ts shared/vitest.config.ts",
-    "preview": "vite preview"
+    "lint": "oxlint client shared server",
+    "preview": "npm run preview --workspace @fb/client"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
+    "concurrently": "^10.1.0",
     "oxlint": "^1.90.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.6",
-    "vitest": "^5.1.0"
+    "typescript": "~7.0.2"
   }
 }

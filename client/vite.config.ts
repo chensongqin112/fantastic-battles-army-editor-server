@@ -13,7 +13,7 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   publicDir: path.resolve(clientDir, 'public'),
   build: {
-    outDir: path.resolve(clientDir, 'dist'),
+    outDir: path.resolve(repoRoot, 'client/dist'),
     emptyOutDir: true,
   },
   resolve: {

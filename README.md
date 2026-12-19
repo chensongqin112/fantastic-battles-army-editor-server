@@ -13,22 +13,33 @@ npm install
 Common root commands:
 
 ```bash
+npm run dev
+npm run dev:all
+npm run build
+npm run preview
 npm test
 npm run lint
 npx tsc -b --pretty false
 ```
 
-`npm test` runs the shared Vitest suite, the client Vitest suite, and the server `node:test` suite.
+- `npm run dev` starts the Vite dev server for the editor.
+- `npm run dev:all` starts that dev server and the API (`tsx server/src/server.ts`). If either process exits, the other stops.
+- `npm run build` typechecks the workspaces, writes the client build to `client/dist`, and writes the server bundle to `server/dist/server.js`.
+- `npm run preview` serves the client build.
+- `npm test` runs the shared Vitest suite, the client Vitest suite, and the server `node:test` suite.
+- `npm run lint` runs oxlint on `client`, `shared`, and `server`.
 
 ## Local development
 
 ### Client dev server
 
-From the repository root, start the Vite dev server for the editor:
+From the repository root:
 
 ```bash
 npm run dev
 ```
+
+Build only the client with `npm run build --workspace @fb/client`.
 
 During development, the Vite `/api` proxy forwards requests to `http://localhost:3001`, so the editor can call the API on the same origin as the UI.
 
@@ -37,11 +48,11 @@ Client API base URL:
 - With `VITE_API_URL` unset, requests use relative paths such as `/api/catalog`.
 - With `VITE_API_URL` set (for example `https://api.example`), requests are prefixed with that origin.
 
-Run the API in a second terminal (see below) while using the dev server if you need `/api` routes.
+`npm run dev` does not start the API. Use `npm run dev:all` to run both, or start the API in a second terminal (see below) while the dev server is running.
 
 ### API server
 
-The server is bundled with **esbuild** into `server/dist/server.js` (Express stays external). Build it from the repository root:
+The server is bundled with **esbuild** into `server/dist/server.js` (Express stays external). Root `npm run build` produces that bundle. Build only the server with:
 
 ```bash
 npm run build --workspace @fb/server

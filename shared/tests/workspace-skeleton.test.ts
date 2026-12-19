@@ -44,7 +44,7 @@ describe('FB-0001 workspace skeleton', () => {
     });
 
     it('builds the client to client/dist and deploy uploads client/dist', () => {
-        const viteConfig = readFileSync(path.join(repoRoot, 'vite.config.ts'), 'utf8');
+        const viteConfig = readFileSync(path.join(repoRoot, 'client/vite.config.ts'), 'utf8');
         expect(viteConfig).toContain('client/dist');
         const deploy = readFileSync(path.join(repoRoot, '.github/workflows/deploy.yml'), 'utf8');
         expect(deploy).toContain('path: client/dist');

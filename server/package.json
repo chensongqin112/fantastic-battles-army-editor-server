@@ -7,7 +7,7 @@
     "./data/catalog.json": "./data/catalog.json"
   },
   "scripts": {
-    "build": "node scripts/build-server.mjs",
+    "build": "node esbuild.config.mjs",
     "test": "node --import tsx --test tests/**/*.test.ts"
   },
   "dependencies": {

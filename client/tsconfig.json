@@ -1,12 +1,30 @@
 {
-  "extends": "../tsconfig.app.json",
   "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client", "node"],
+    "allowArbitraryExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
     "composite": true,
     "declaration": true,
-    "noEmit": false,
     "emitDeclarationOnly": true,
     "outDir": "./.tsc",
-    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.client.tsbuildinfo"
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.client.tsbuildinfo",
+    "paths": {
+      "@fb/shared": ["../shared/src/index.ts"]
+    }
   },
+  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"],
   "references": [{ "path": "../shared" }]
 }
