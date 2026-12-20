@@ -99,7 +99,7 @@ If the site is a user/org page (`username.github.io`) instead of a project page,
 
 The **Deploy API** workflow (`.github/workflows/deploy-api.yml`) runs when `server/`, `shared/`, `deploy/`, or the root package manifests change on `main`. It tests, builds `server/dist/server.js`, prepares the VM, and copies that bundle, `catalog.json`, and a lockfile that depends only on Express to `/opt/fb-army-editor` over SSH. Saved armies stay in `/var/lib/fb-army-editor/armies.json`.
 
-On each deploy, `deploy/bootstrap-api.sh` installs Node 22 when it is missing, creates the install and data directories, writes `fb-api.service` with `User=` set to `ORACLE_USER` and `CORS_ORIGIN` from the repository variable, adds a sudoers rule for restarting that unit, and enables the service. Later deploys repeat those steps and leave `armies.json` in place.
+On each deploy, `deploy/bootstrap-api.sh` installs Node 22 and npm when either is missing, creates the install and data directories, writes `fb-api.service` with `User=` set to `ORACLE_USER` and `CORS_ORIGIN` from the repository variable, adds a sudoers rule for restarting that unit, and enables the service. Later deploys repeat those steps and leave `armies.json` in place.
 
 GitHub repository secrets and variables:
 

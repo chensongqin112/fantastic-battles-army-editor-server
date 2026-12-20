@@ -11,11 +11,22 @@ if [ -z "${user}" ] || [ -z "${cors}" ] || [ -z "${unit_src}" ]; then
   exit 1
 fi
 
-if ! command -v node >/dev/null 2>&1 || [ "$(node -p "process.versions.node.split('.')[0]")" != "22" ]; then
+node_major=""
+if command -v node >/dev/null 2>&1; then
+  node_major="$(node -p "process.versions.node.split('.')[0]")"
+fi
+
+# Ubuntu's nodejs package can provide Node 22 without npm.
+if [ "${node_major}" != "22" ] || ! command -v npm >/dev/null 2>&1; then
   sudo apt-get update
   sudo apt-get install -y ca-certificates curl
   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
   sudo apt-get install -y nodejs
+fi
+
+if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+  echo "Node 22 and npm are required after bootstrap."
+  exit 1
 fi
 
 sudo mkdir -p /opt/fb-army-editor/dist /opt/fb-army-editor/data /var/lib/fb-army-editor
