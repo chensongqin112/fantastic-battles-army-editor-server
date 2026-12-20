@@ -1,0 +1,109 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'shared/**'
+      - 'deploy/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-api.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build --workspace @fb/server
+      - name: Pack runtime
+        run: |
+          set -euo pipefail
+          version="$(node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+            process.stdout.write(lock.packages["node_modules/express"].version);
+          ')"
+          dest="${RUNNER_TEMP}/fb-api"
+          mkdir -p "${dest}/dist" "${dest}/data"
+          cp server/dist/server.js "${dest}/dist/server.js"
+          cp server/data/catalog.json "${dest}/data/catalog.json"
+          cat > "${dest}/package.json" <<EOF
+          {
+            "name": "fb-api",
+            "private": true,
+            "type": "module",
+            "dependencies": {
+              "express": "${version}"
+            }
+          }
+          EOF
+          npm install --omit=dev --package-lock-only --prefix "${dest}"
+      - name: Publish over SSH
+        env:
+          ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
+          ORACLE_USER: ${{ secrets.ORACLE_USER }}
+          ORACLE_SSH_KEY: ${{ secrets.ORACLE_SSH_KEY }}
+          ORACLE_KNOWN_HOSTS: ${{ secrets.ORACLE_KNOWN_HOSTS }}
+          CORS_ORIGIN: ${{ vars.CORS_ORIGIN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ORACLE_HOST}" ] || [ -z "${ORACLE_USER}" ] || [ -z "${ORACLE_SSH_KEY}" ] || [ -z "${ORACLE_KNOWN_HOSTS}" ]; then
+            echo "Add repository secrets ORACLE_HOST, ORACLE_USER, ORACLE_SSH_KEY, and ORACLE_KNOWN_HOSTS."
+            exit 1
+          fi
+          if [ -z "${CORS_ORIGIN}" ]; then
+            echo "Add repository variable CORS_ORIGIN (the GitHub Pages origin, for example https://USER.github.io)."
+            exit 1
+          fi
+          mkdir -p "${HOME}/.ssh"
+          chmod 700 "${HOME}/.ssh"
+          printf '%s\n' "${ORACLE_SSH_KEY}" | tr -d '\r' > "${HOME}/.ssh/deploy_key"
+          printf '%s\n' "${ORACLE_KNOWN_HOSTS}" | tr -d '\r' > "${HOME}/.ssh/known_hosts"
+          chmod 600 "${HOME}/.ssh/deploy_key" "${HOME}/.ssh/known_hosts"
+          remote="${ORACLE_USER}@${ORACLE_HOST}"
+          ssh_cmd="ssh -i ${HOME}/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          dest="${RUNNER_TEMP}/fb-api"
+          ${ssh_cmd} "${remote}" "mkdir -p /tmp/fb-api-setup"
+          rsync -az -e "${ssh_cmd}" \
+            deploy/bootstrap-api.sh \
+            deploy/fb-api.service \
+            "${remote}:/tmp/fb-api-setup/"
+          ${ssh_cmd} "${remote}" bash /tmp/fb-api-setup/bootstrap-api.sh \
+            "$(printf '%q' "${ORACLE_USER}")" \
+            "$(printf '%q' "${CORS_ORIGIN}")" \
+            /tmp/fb-api-setup/fb-api.service
+          rsync -az -e "${ssh_cmd}" \
+            "${dest}/package.json" \
+            "${dest}/package-lock.json" \
+            "${remote}:/opt/fb-army-editor/"
+          rsync -az -e "${ssh_cmd}" \
+            "${dest}/dist/server.js" \
+            "${remote}:/opt/fb-army-editor/dist/server.js"
+          rsync -az -e "${ssh_cmd}" \
+            "${dest}/data/catalog.json" \
+            "${remote}:/opt/fb-army-editor/data/catalog.json"
+          ${ssh_cmd} "${remote}" "bash -s" <<'EOF'
+          set -euo pipefail
+          command -v node
+          command -v npm
+          cd /opt/fb-army-editor
+          npm ci --omit=dev
+          sudo systemctl restart fb-api
+          sudo systemctl is-active fb-api
+          EOF

@@ -95,6 +95,24 @@ Illegal documents are rejected before the armies file changes.
 
 If the site is a user/org page (`username.github.io`) instead of a project page, set `BASE_PATH=/` in the workflow.
 
+## API on the Oracle VM
+
+The **Deploy API** workflow (`.github/workflows/deploy-api.yml`) runs when `server/`, `shared/`, `deploy/`, or the root package manifests change on `main`. It tests, builds `server/dist/server.js`, prepares the VM, and copies that bundle, `catalog.json`, and a lockfile that depends only on Express to `/opt/fb-army-editor` over SSH. Saved armies stay in `/var/lib/fb-army-editor/armies.json`.
+
+On each deploy, `deploy/bootstrap-api.sh` installs Node 22 when it is missing, creates the install and data directories, writes `fb-api.service` with `User=` set to `ORACLE_USER` and `CORS_ORIGIN` from the repository variable, adds a sudoers rule for restarting that unit, and enables the service. Later deploys repeat those steps and leave `armies.json` in place.
+
+GitHub repository secrets and variables:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `ORACLE_SSH_KEY` | Secret | Private deploy key (the `BEGIN … PRIVATE KEY` block). The matching public key goes in `~/.ssh/authorized_keys` on the VM. |
+| `ORACLE_KNOWN_HOSTS` | Secret | `ssh-keyscan` output for the same host you store in `ORACLE_HOST`. |
+| `ORACLE_HOST` | Secret | Public IP or DNS name. |
+| `ORACLE_USER` | Secret | SSH user that owns `/opt/fb-army-editor` (Ubuntu images use `ubuntu`). |
+| `CORS_ORIGIN` | Variable | GitHub Pages origin, for example `https://USER.github.io`. |
+
+Before the first workflow run, the VM needs SSH, the deploy public key, and passwordless `sudo` for `ORACLE_USER`. The workflow uses `apt-get`, so the image should be Ubuntu. Caddy (or another proxy) terminates HTTPS and forwards to `127.0.0.1:3001`. Leave port 3001 closed in the Oracle security list.
+
 ## Stack
 
 Vite, React, TypeScript, Tailwind, Zustand, Zod, Express 5, and a pure `shared` rules engine (`createEmptyArmy`, `resolveArmy`) that take a catalog document.
